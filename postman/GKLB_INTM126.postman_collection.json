@@ -1,0 +1,224 @@
+{
+  "info": {
+    "name": "GKLB_INTM126 — Auto Parts Blockchain Registry",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end API collection for TelephelyBudapest (127.0.0.1:8081) and TelephelyGyor (127.0.0.1:8082). Fresh org databases start empty; run Initial Setup once per org to create the first user and lock public registration."
+  },
+  "variable": [
+    { "key": "bp_url", "value": "http://127.0.0.1:8081" },
+    { "key": "gyor_url", "value": "http://127.0.0.1:8082" },
+    { "key": "bp_token", "value": "" },
+    { "key": "gyor_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Initial Setup, Auth & Local Users",
+      "item": [
+        {
+          "name": "Initial Setup — Create First User (TelephelyBudapest)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) pm.collectionVariables.set('bp_token', data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"budapest\",\"password\":\"pass1234\"}" },
+            "url": "{{bp_url}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Initial Setup — Create First User (TelephelyGyor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) pm.collectionVariables.set('gyor_token', data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"gyor\",\"password\":\"pass1234\"}" },
+            "url": "{{gyor_url}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login TelephelyBudapest",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('bp_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"budapest\",\"password\":\"pass1234\"}" },
+            "url": "{{bp_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login TelephelyGyor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('gyor_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"gyor\",\"password\":\"pass1234\"}" },
+            "url": "{{gyor_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Add User (TelephelyBudapest Local DB)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{bp_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"username\":\"janos\",\"password\":\"secret123\"}" },
+            "url": "{{bp_url}}/api/users"
+          }
+        },
+        {
+          "name": "List Users (TelephelyBudapest)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bp_token}}" }],
+            "url": "{{bp_url}}/api/users"
+          }
+        },
+        {
+          "name": "Delete User (TelephelyBudapest)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bp_token}}" }],
+            "url": "{{bp_url}}/api/users/janos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auto Parts Ledger",
+      "item": [
+        {
+          "name": "Register Engine (TelephelyBudapest)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{bp_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"typeId\":\"ENG\",\"elementId\":\"ENG-100\",\"mileageKm\":85000,\"fuelType\":\"Diesel\",\"description\":\"Engine registered in Budapest\"}"
+            },
+            "url": "{{bp_url}}/api/parts"
+          }
+        },
+        {
+          "name": "Record Repair (TelephelyBudapest)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{bp_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"description\":\"Timing belt replaced\"}"
+            },
+            "url": "{{bp_url}}/api/parts/ENG/ENG-100/repairs"
+          }
+        },
+        {
+          "name": "Transfer Engine Budapest -> Gyor",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{bp_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"targetOrgMsp\":\"TelephelyGyorMSP\",\"description\":\"Shipped to Gyor\"}"
+            },
+            "url": "{{bp_url}}/api/parts/ENG/ENG-100/transfer"
+          }
+        },
+        {
+          "name": "Record Repair (TelephelyGyor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{gyor_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"description\":\"Injector overhaul in Gyor\"}"
+            },
+            "url": "{{gyor_url}}/api/parts/ENG/ENG-100/repairs"
+          }
+        },
+        {
+          "name": "Transfer Engine Gyor -> Budapest",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{gyor_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"targetOrgMsp\":\"TelephelyBudapestMSP\",\"description\":\"Returned to Budapest\"}"
+            },
+            "url": "{{gyor_url}}/api/parts/ENG/ENG-100/transfer"
+          }
+        },
+        {
+          "name": "List All Parts (or ?typeId=ENG)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{bp_token}}" }],
+            "url": "{{bp_url}}/api/parts?typeId=ENG"
+          }
+        },
+        {
+          "name": "Get Immutable Part History (Gyor Peer)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{gyor_token}}" }],
+            "url": "{{gyor_url}}/api/parts/ENG/ENG-100/history"
+          }
+        }
+      ]
+    }
+  ]
+}

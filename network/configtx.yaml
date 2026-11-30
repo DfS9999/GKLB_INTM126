@@ -1,0 +1,148 @@
+---
+Organizations:
+  - &OrdererOrg
+    Name: OrdererOrg
+    ID: OrdererMSP
+    MSPDir: organizations/ordererOrganizations/example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.admin')"
+    OrdererEndpoints:
+      - orderer.example.com:7050
+
+  - &TelephelyBudapest
+    Name: TelephelyBudapestMSP
+    ID: TelephelyBudapestMSP
+    MSPDir: organizations/peerOrganizations/telephelybudapest.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('TelephelyBudapestMSP.admin', 'TelephelyBudapestMSP.peer', 'TelephelyBudapestMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('TelephelyBudapestMSP.admin', 'TelephelyBudapestMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('TelephelyBudapestMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('TelephelyBudapestMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.telephelybudapest.example.com
+        Port: 7051
+
+  - &TelephelyGyor
+    Name: TelephelyGyorMSP
+    ID: TelephelyGyorMSP
+    MSPDir: organizations/peerOrganizations/telephelygyor.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('TelephelyGyorMSP.admin', 'TelephelyGyorMSP.peer', 'TelephelyGyorMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('TelephelyGyorMSP.admin', 'TelephelyGyorMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('TelephelyGyorMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('TelephelyGyorMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.telephelygyor.example.com
+        Port: 9051
+
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_5: true
+
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+  Addresses:
+    - orderer.example.com:7050
+  BatchTimeout: 2s
+  BatchSize:
+    MaxMessageCount: 10
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+Profiles:
+  AutoPartChannel:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      OrdererType: etcdraft
+      EtcdRaft:
+        Consenters:
+          - Host: orderer.example.com
+            Port: 7050
+            ClientTLSCert: organizations/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+            ServerTLSCert: organizations/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+      Organizations:
+        - *OrdererOrg
+      Capabilities: *OrdererCapabilities
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *TelephelyBudapest
+        - *TelephelyGyor
+      Capabilities: *ApplicationCapabilities

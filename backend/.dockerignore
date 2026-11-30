@@ -1,0 +1,4 @@
+*
+!bin/autoparts-server
+!web
+!web/**

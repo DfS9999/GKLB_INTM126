@@ -1,0 +1,203 @@
+volumes:
+  orderer_data:
+  peer0_telephelybudapest:
+  peer0_telephelygyor:
+  app_telephelybudapest_data:
+  app_telephelygyor_data:
+
+networks:
+  autoparts:
+    name: autoparts_net
+
+services:
+  orderer.example.com:
+    container_name: orderer.example.com
+    image: ghcr.io/hyperledger/fabric-orderer:2.5.16
+    labels:
+      project: gklb_intm126
+    environment:
+      - FABRIC_LOGGING_SPEC=INFO
+      - ORDERER_GENERAL_LISTENADDRESS=0.0.0.0
+      - ORDERER_GENERAL_LISTENPORT=7050
+      - ORDERER_GENERAL_LOCALMSPID=OrdererMSP
+      - ORDERER_GENERAL_LOCALMSPDIR=/var/hyperledger/orderer/msp
+      - ORDERER_GENERAL_TLS_ENABLED=true
+      - ORDERER_GENERAL_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_GENERAL_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_GENERAL_TLS_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_GENERAL_CLUSTER_CLIENTCERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_GENERAL_CLUSTER_CLIENTPRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_GENERAL_CLUSTER_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_GENERAL_BOOTSTRAPMETHOD=none
+      - ORDERER_CHANNELPARTICIPATION_ENABLED=true
+      - ORDERER_ADMIN_TLS_ENABLED=true
+      - ORDERER_ADMIN_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_ADMIN_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_ADMIN_TLS_ROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_ADMIN_TLS_CLIENTROOTCAS=[/var/hyperledger/orderer/tls/ca.crt]
+      - ORDERER_ADMIN_LISTENADDRESS=0.0.0.0:7053
+    working_dir: /root
+    command: orderer
+    volumes:
+      - ./organizations/ordererOrganizations/example.com/orderers/orderer.example.com/msp:/var/hyperledger/orderer/msp:ro
+      - ./organizations/ordererOrganizations/example.com/orderers/orderer.example.com/tls:/var/hyperledger/orderer/tls:ro
+      - orderer_data:/var/hyperledger/production/orderer
+    ports:
+      - "127.0.0.1:7050:7050"
+      - "127.0.0.1:7053:7053"
+    networks:
+      - autoparts
+
+  peer0.telephelybudapest.example.com:
+    container_name: peer0.telephelybudapest.example.com
+    image: ghcr.io/hyperledger/fabric-peer:2.5.16
+    labels:
+      project: gklb_intm126
+    environment:
+      - FABRIC_CFG_PATH=/etc/hyperledger/peercfg
+      - FABRIC_LOGGING_SPEC=INFO
+      - CHAINCODE_AS_A_SERVICE_BUILDER_CONFIG={"peername":"telephelybudapest"}
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_PROFILE_ENABLED=false
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_ID=peer0.telephelybudapest.example.com
+      - CORE_PEER_ADDRESS=peer0.telephelybudapest.example.com:7051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:7051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.telephelybudapest.example.com:7052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:7052
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.telephelybudapest.example.com:7051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.telephelybudapest.example.com:7051
+      - CORE_PEER_LOCALMSPID=TelephelyBudapestMSP
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+      - CORE_CHAINCODE_EXECUTETIMEOUT=300s
+    volumes:
+      - ./peercfg:/etc/hyperledger/peercfg:ro
+      - ./organizations/peerOrganizations/telephelybudapest.example.com/peers/peer0.telephelybudapest.example.com:/etc/hyperledger/fabric:ro
+      - peer0_telephelybudapest:/var/hyperledger/production
+    working_dir: /root
+    command: peer node start
+    ports:
+      - "127.0.0.1:7051:7051"
+    networks:
+      - autoparts
+
+  peer0.telephelygyor.example.com:
+    container_name: peer0.telephelygyor.example.com
+    image: ghcr.io/hyperledger/fabric-peer:2.5.16
+    labels:
+      project: gklb_intm126
+    environment:
+      - FABRIC_CFG_PATH=/etc/hyperledger/peercfg
+      - FABRIC_LOGGING_SPEC=INFO
+      - CHAINCODE_AS_A_SERVICE_BUILDER_CONFIG={"peername":"telephelygyor"}
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_PROFILE_ENABLED=false
+      - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_ID=peer0.telephelygyor.example.com
+      - CORE_PEER_ADDRESS=peer0.telephelygyor.example.com:9051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:9051
+      - CORE_PEER_CHAINCODEADDRESS=peer0.telephelygyor.example.com:9052
+      - CORE_PEER_CHAINCODELISTENADDRESS=0.0.0.0:9052
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.telephelygyor.example.com:9051
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.telephelygyor.example.com:9051
+      - CORE_PEER_LOCALMSPID=TelephelyGyorMSP
+      - CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/fabric/msp
+      - CORE_CHAINCODE_EXECUTETIMEOUT=300s
+    volumes:
+      - ./peercfg:/etc/hyperledger/peercfg:ro
+      - ./organizations/peerOrganizations/telephelygyor.example.com/peers/peer0.telephelygyor.example.com:/etc/hyperledger/fabric:ro
+      - peer0_telephelygyor:/var/hyperledger/production
+    working_dir: /root
+    command: peer node start
+    ports:
+      - "127.0.0.1:9051:9051"
+    networks:
+      - autoparts
+
+  cc.telephelybudapest:
+    container_name: cc.telephelybudapest
+    image: autoparts-cc:local
+    labels:
+      project: gklb_intm126
+    environment:
+      - CHAINCODE_SERVER_ADDRESS=0.0.0.0:9999
+      - CHAINCODE_ID=${CHAINCODE_ID:-}
+    networks:
+      - autoparts
+
+  cc.telephelygyor:
+    container_name: cc.telephelygyor
+    image: autoparts-cc:local
+    labels:
+      project: gklb_intm126
+    environment:
+      - CHAINCODE_SERVER_ADDRESS=0.0.0.0:9999
+      - CHAINCODE_ID=${CHAINCODE_ID:-}
+    networks:
+      - autoparts
+
+  app.telephelybudapest:
+    container_name: app.telephelybudapest
+    image: autoparts-app:local
+    labels:
+      project: gklb_intm126
+    depends_on:
+      - peer0.telephelybudapest.example.com
+    environment:
+      - PORT=8080
+      - ORG_NAME=TelephelyBudapest
+      - ORG_MSP=TelephelyBudapestMSP
+      - PEER_ORG_MSP=TelephelyGyorMSP
+      - CHANNEL_NAME=autopartchannel
+      - CHAINCODE_NAME=autoparts
+      - PEER_ENDPOINT=dns:///peer0.telephelybudapest.example.com:7051
+      - GATEWAY_PEER=peer0.telephelybudapest.example.com
+      - CERT_PATH=/crypto/msp/signcerts
+      - KEY_PATH=/crypto/msp/keystore
+      - TLS_CERT_PATH=/crypto/tls/ca.crt
+      - DB_PATH=/data/users.db
+      - JWT_SECRET=telephelybudapest-jwt-secret-change-me
+      - STATIC_DIR=/app/web
+    volumes:
+      - ./organizations/peerOrganizations/telephelybudapest.example.com/users/User1@telephelybudapest.example.com/msp:/crypto/msp:ro
+      - ./organizations/peerOrganizations/telephelybudapest.example.com/peers/peer0.telephelybudapest.example.com/tls:/crypto/tls:ro
+      - app_telephelybudapest_data:/data
+    ports:
+      - "127.0.0.1:8081:8080"
+    networks:
+      - autoparts
+
+  app.telephelygyor:
+    container_name: app.telephelygyor
+    image: autoparts-app:local
+    labels:
+      project: gklb_intm126
+    depends_on:
+      - peer0.telephelygyor.example.com
+    environment:
+      - PORT=8080
+      - ORG_NAME=TelephelyGyor
+      - ORG_MSP=TelephelyGyorMSP
+      - PEER_ORG_MSP=TelephelyBudapestMSP
+      - CHANNEL_NAME=autopartchannel
+      - CHAINCODE_NAME=autoparts
+      - PEER_ENDPOINT=dns:///peer0.telephelygyor.example.com:9051
+      - GATEWAY_PEER=peer0.telephelygyor.example.com
+      - CERT_PATH=/crypto/msp/signcerts
+      - KEY_PATH=/crypto/msp/keystore
+      - TLS_CERT_PATH=/crypto/tls/ca.crt
+      - DB_PATH=/data/users.db
+      - JWT_SECRET=telephelygyor-jwt-secret-change-me
+      - STATIC_DIR=/app/web
+    volumes:
+      - ./organizations/peerOrganizations/telephelygyor.example.com/users/User1@telephelygyor.example.com/msp:/crypto/msp:ro
+      - ./organizations/peerOrganizations/telephelygyor.example.com/peers/peer0.telephelygyor.example.com/tls:/crypto/tls:ro
+      - app_telephelygyor_data:/data
+    ports:
+      - "127.0.0.1:8082:8080"
+    networks:
+      - autoparts

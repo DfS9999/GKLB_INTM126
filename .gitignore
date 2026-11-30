@@ -1,0 +1,31 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+backend/bin/
+backend/web/
+backend/vendor/
+chaincode/bin/
+chaincode/vendor/
+*.exe
+*.out
+*.test
+
+# Local database & env secrets
+*.db
+*.db-journal
+*.db-wal
+.env
+.env.local
+
+# Documentation (kept local, not uploaded)
+docs/
+
+# Fabric runtime artifacts & auto-downloaded CLI binaries
+/bin/
+network/organizations/
+network/channel-artifacts/
+*.tar.gz
+
+# OS / IDE
+.DS_Store
+.vscode/
