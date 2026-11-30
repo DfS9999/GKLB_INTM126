@@ -1,0 +1,33 @@
+------------------------------------
+Windows-rol:
+------------------------------------
+- install WSL2 (Ubuntu legujabb 26.04) 
+- install Docker Desktop 
+- Start Docker Desktop + enable Settings->Resources->WSL Integration->Ubuntu
+
+------------------------------------
+WSL-bol inditott Ubuntu-n:
+------------------------------------
+sudo apt update && sudo apt install -y git make curl tar jq build-essential golang-go nodejs npm
+
+cd ~
+git clone https://github.com/DfS9999/GKLB_INTM126.git
+cd GKLB_INTM126
+make up
+
+Tesztek futtasa:
+make test
+
+Webes feluletek eleresei:
+http://127.0.0.1:8081
+http://127.0.0.1:8082
+
+Stb:
+make test-unit     # Go + frontend unit tests
+make test-e2e      # E2E tests (run on fresh `make up` DBs)
+make rebuild-app   # Rebuild & restart app containers
+make status        # Running containers & ports
+make down          # Stop & wipe everything
+
+
+
